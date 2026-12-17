@@ -1,4 +1,4 @@
-import { Check, ChevronDown, ChevronUp, FileText, Printer, Search, ShieldCheck } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, ClipboardCheck, FileText, Printer, Search, ShieldCheck } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { CATEGORY_LABELS } from '../data/catalog';
 import type { ServiceCategory, ServiceItem } from '../types';
@@ -6,6 +6,7 @@ import type { ServiceCategory, ServiceItem } from '../types';
 interface ServiceCatalogProps {
   services: ServiceItem[];
   onSelectService: (service: ServiceItem) => void;
+  onOpenDocGuide: () => void;
 }
 
 const CATEGORY_TABS: Array<{ id: 'all' | ServiceCategory; label: string }> = [
@@ -18,7 +19,7 @@ const CATEGORY_TABS: Array<{ id: 'all' | ServiceCategory; label: string }> = [
   { id: 'govt-banking', label: 'Govt & Utility' },
 ];
 
-export function ServiceCatalog({ services, onSelectService }: ServiceCatalogProps) {
+export function ServiceCatalog({ services, onSelectService, onOpenDocGuide }: ServiceCatalogProps) {
   const [activeCategory, setActiveCategory] = useState<'all' | ServiceCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedDocIds, setExpandedDocIds] = useState<Record<string, boolean>>({});
@@ -46,24 +47,24 @@ export function ServiceCatalog({ services, onSelectService }: ServiceCatalogProp
       id: 'printing-scanning' as ServiceCategory,
       title: '01. High-Speed Printing, Scanning & Lamination',
       subtitle: 'A4 / A3 laser prints, PVC smart cards, passport photos, and spiral binding.',
-      img: '/src/assets/images/service_printing_studio_1797505689780.jpg',
-      alt: 'Commercial laser printer, flatbed scanner, and laminated cards on desk',
+      img: '/src/assets/images/spotlight_printing_hub_1797507358341.jpg',
+      alt: 'Color laser printer, high-speed document scanner, passport photos, and laminated cards on oak desk',
       fallbackIcon: Printer,
     },
     {
       id: 'certificates' as ServiceCategory,
       title: '02. PAN, Aadhaar & e-District Certificates',
       subtitle: 'PAN applications, Aadhaar updates, income, caste, and domicile certificates.',
-      img: '/src/assets/images/service_govt_documents_1797505690044.jpg',
-      alt: 'Official application forms and document folders organized for certificate filing',
+      img: '/src/assets/images/spotlight_doc_services_1797507359519.jpg',
+      alt: 'Organized official application paperwork, document folders, and ID holder on stone desk',
       fallbackIcon: ShieldCheck,
     },
     {
       id: 'online-jobs' as ServiceCategory,
       title: '03. Online Job Forms, Admit Cards & Voter ID',
       subtitle: 'SSC, UPSC, Railway, Scholarship forms, and Voter ID registration.',
-      img: '/src/assets/images/service_online_forms_1797505692632.jpg',
-      alt: 'Laptop displaying online exam application portal beside exam checklist',
+      img: '/src/assets/images/spotlight_exam_portal_1797507360425.jpg',
+      alt: 'Laptop open to online application portal beside printed exam schedule clipboard',
       fallbackIcon: FileText,
     },
   ];
@@ -82,19 +83,30 @@ export function ServiceCatalog({ services, onSelectService }: ServiceCatalogProp
             </p>
           </div>
 
-          <div className="relative w-full lg:w-80">
-            <Search
-              aria-hidden="true"
-              className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-            />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search PAN, Aadhaar, income, print..."
-              aria-label="Search services"
-              className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-            />
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+            <button
+              type="button"
+              onClick={onOpenDocGuide}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-800 hover:border-brand hover:text-brand transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <ClipboardCheck className="w-4 h-4 text-brand" aria-hidden="true" />
+              <span>PAN, Aadhaar &amp; Certificate Guide</span>
+            </button>
+
+            <div className="relative w-full sm:w-72">
+              <Search
+                aria-hidden="true"
+                className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search PAN, Aadhaar, income, print..."
+                aria-label="Search services"
+                className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+              />
+            </div>
           </div>
         </div>
 

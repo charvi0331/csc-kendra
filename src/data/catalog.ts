@@ -1,6 +1,8 @@
 import type { AnnouncementItem, RequestStatus, ServiceCategory, ServiceItem } from '../types';
 
 export const ADMIN_EMAIL = 'charvicyber2026@gmail.com';
+export const SHOP_APP_URL =
+  'https://ais-pre-tzunaf3jggf6xlmzg7be24-610798712583.asia-east1.run.app';
 
 export const CATEGORY_LABELS: Record<ServiceCategory, string> = {
   'printing-scanning': 'Printing & Scanning',

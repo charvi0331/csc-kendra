@@ -7,12 +7,15 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AdminDashboard } from './components/AdminDashboard';
 import { AnnouncementsBoard } from './components/AnnouncementsBoard';
+import { AppQrSection } from './components/AppQrSection';
 import { BookingModal } from './components/BookingModal';
 import { CustomerPortal } from './components/CustomerPortal';
+import { DocumentGuideModal } from './components/DocumentGuideModal';
 import { Footer, type ThemePalette } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
 import { Navbar } from './components/Navbar';
 import { PrintEstimator } from './components/PrintEstimator';
+import { QrPosterModal } from './components/QrPosterModal';
 import { ReceiptModal } from './components/ReceiptModal';
 import { ServiceCatalog } from './components/ServiceCatalog';
 import {
@@ -45,22 +48,24 @@ export default function App() {
   const [bookingNotes, setBookingNotes] = useState('');
   const [bookingFeeOverride, setBookingFeeOverride] = useState<number | null>(null);
   const [receiptRequest, setReceiptRequest] = useState<ServiceRequest | null>(null);
+  const [qrOpen, setQrOpen] = useState(false);
+  const [docGuideOpen, setDocGuideOpen] = useState(false);
   const [palette, setPalette] = useState<ThemePalette>(() => {
     try {
-      const saved = window.localStorage.getItem('charvi_palette');
+      const saved = window.localStorage.getItem('charvi_palette_v2');
       if (saved === 'teal' || saved === 'saffron' || saved === 'indigo' || saved === 'crimson') {
         return saved;
       }
     } catch {
       // Ignore storage access errors
     }
-    return 'teal';
+    return 'saffron';
   });
 
   useEffect(() => {
     document.documentElement.setAttribute('data-palette', palette);
     try {
-      window.localStorage.setItem('charvi_palette', palette);
+      window.localStorage.setItem('charvi_palette_v2', palette);
     } catch {
       // Ignore storage errors
     }
@@ -159,11 +164,16 @@ export default function App() {
       <Navbar onBookService={() => openBooking()} />
 
       <main className="flex-1">
-        <HeroSection onBookService={() => openBooking()} />
+        <HeroSection
+          onBookService={() => openBooking()}
+          onOpenQr={() => setQrOpen(true)}
+          onOpenDocGuide={() => setDocGuideOpen(true)}
+        />
 
         <ServiceCatalog
           services={allServices}
           onSelectService={(svc) => openBooking(svc)}
+          onOpenDocGuide={() => setDocGuideOpen(true)}
         />
 
         <PrintEstimator onBookPrintJob={handleBookPrintJob} />
@@ -195,9 +205,15 @@ export default function App() {
             onViewReceipt={(req) => setReceiptRequest(req)}
           />
         )}
+
+        <AppQrSection onOpenPoster={() => setQrOpen(true)} />
       </main>
 
-      <Footer palette={palette} onChangePalette={setPalette} />
+      <Footer
+        palette={palette}
+        onChangePalette={setPalette}
+        onOpenQr={() => setQrOpen(true)}
+      />
 
       <BookingModal
         isOpen={bookingOpen}
@@ -216,6 +232,20 @@ export default function App() {
       <ReceiptModal
         request={receiptRequest}
         onClose={() => setReceiptRequest(null)}
+      />
+
+      <QrPosterModal
+        isOpen={qrOpen}
+        onClose={() => setQrOpen(false)}
+      />
+
+      <DocumentGuideModal
+        isOpen={docGuideOpen}
+        onClose={() => setDocGuideOpen(false)}
+        onBookServiceById={(serviceId) => {
+          const target = allServices.find((s) => s.id === serviceId) || allServices[0] || null;
+          openBooking(target);
+        }}
       />
     </div>
   );

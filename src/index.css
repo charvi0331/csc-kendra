@@ -1,16 +1,6 @@
 @import "tailwindcss";
 
 :root,
-:root[data-palette="teal"] {
-  --brand: #0f766e;
-  --brand-hover: #115e59;
-  --brand-soft: #f0fdfa;
-  --brand-border: #99f6e4;
-  --brand-ink: #134e4a;
-  --canvas: #f6f8f7;
-  --footer-bg: #0f2422;
-}
-
 :root[data-palette="saffron"] {
   --brand: #b45309;
   --brand-hover: #92400e;
@@ -19,6 +9,16 @@
   --brand-ink: #78350f;
   --canvas: #faf9f6;
   --footer-bg: #1f1914;
+}
+
+:root[data-palette="teal"] {
+  --brand: #0f766e;
+  --brand-hover: #115e59;
+  --brand-soft: #f0fdfa;
+  --brand-border: #99f6e4;
+  --brand-ink: #134e4a;
+  --canvas: #f6f8f7;
+  --footer-bg: #0f2422;
 }
 
 :root[data-palette="indigo"] {

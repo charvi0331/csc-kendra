@@ -1,6 +1,7 @@
 import { Printer, X } from 'lucide-react';
-import { CATEGORY_LABELS, STATUS_META } from '../data/catalog';
+import { CATEGORY_LABELS, SHOP_APP_URL, STATUS_META } from '../data/catalog';
 import type { ServiceRequest } from '../types';
+import { QrCodeImage } from './QrCodeImage';
 
 interface ReceiptModalProps {
   request: ServiceRequest | null;
@@ -111,6 +112,23 @@ export function ReceiptModal({ request, onClose }: ReceiptModalProps) {
               {request.adminRemarks}
             </div>
           )}
+
+          <div className="pt-3 border-t border-dashed border-slate-300 flex items-center justify-between gap-4">
+            <div className="text-xs text-slate-500 break-all space-y-1">
+              <div className="font-medium text-slate-700">Scan or visit to track online:</div>
+              <a
+                href={SHOP_APP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono text-brand hover:underline"
+              >
+                {SHOP_APP_URL}
+              </a>
+            </div>
+            <div className="shrink-0 p-1 border border-slate-200 rounded-lg bg-white">
+              <QrCodeImage value={SHOP_APP_URL} size={64} alt="QR code to track receipt online" />
+            </div>
+          </div>
         </div>
 
         <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3 print:hidden">
