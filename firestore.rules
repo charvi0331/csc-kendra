@@ -1,0 +1,236 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global helper primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isEmailVerified() && (
+        request.auth.token.email == 'charvicyber2026@gmail.com'
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidCategory(cat) {
+      return cat in [
+        'printing-scanning',
+        'pan-aadhaar',
+        'certificates',
+        'voter-passport',
+        'online-jobs',
+        'govt-banking'
+      ];
+    }
+
+    function isValidRequestStatus(status) {
+      return status in [
+        'submitted',
+        'verification',
+        'processing',
+        'ready',
+        'completed',
+        'cancelled'
+      ];
+    }
+
+    // Entity validation blueprints
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'phone', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'phone', 'role', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 120
+        && data.phone is string && data.phone.size() <= 20
+        && data.role == 'customer'
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidServiceRequest(data) {
+      return data.keys().hasAll([
+          'tokenCode', 'customerUid', 'customerName', 'customerPhone', 'customerEmail',
+          'serviceId', 'serviceTitle', 'category', 'status', 'estimatedFee',
+          'notes', 'adminRemarks', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'tokenCode', 'customerUid', 'customerName', 'customerPhone', 'customerEmail',
+          'serviceId', 'serviceTitle', 'category', 'status', 'estimatedFee',
+          'notes', 'adminRemarks', 'createdAt', 'updatedAt'
+        ])
+        && data.tokenCode is string && data.tokenCode.size() >= 6 && data.tokenCode.size() <= 24 && data.tokenCode.matches('^[A-Z0-9\\-]+$')
+        && isValidId(data.customerUid)
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 80
+        && data.customerPhone is string && data.customerPhone.size() >= 8 && data.customerPhone.size() <= 20
+        && data.customerEmail is string && data.customerEmail.size() >= 5 && data.customerEmail.size() <= 120
+        && isValidId(data.serviceId)
+        && data.serviceTitle is string && data.serviceTitle.size() >= 2 && data.serviceTitle.size() <= 120
+        && isValidCategory(data.category)
+        && isValidRequestStatus(data.status)
+        && (data.estimatedFee is int || data.estimatedFee is float) && data.estimatedFee >= 0 && data.estimatedFee <= 50000
+        && data.notes is string && data.notes.size() <= 1000
+        && data.adminRemarks is string && data.adminRemarks.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAnnouncement(data) {
+      return data.keys().hasAll(['title', 'category', 'deadline', 'description', 'isActive', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'category', 'deadline', 'description', 'isActive', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 140
+        && data.category in ['online-jobs', 'govt-notice', 'scholarship', 'admit-card']
+        && data.deadline is string && data.deadline.size() >= 2 && data.deadline.size() <= 40
+        && data.description is string && data.description.size() >= 5 && data.description.size() <= 500
+        && data.isActive is bool
+        && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidShopService(data) {
+      return data.keys().hasAll(['title', 'category', 'fee', 'turnaround', 'description', 'requiredDocs', 'isActive', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'category', 'fee', 'turnaround', 'description', 'requiredDocs', 'isActive', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && isValidCategory(data.category)
+        && (data.fee is int || data.fee is float) && data.fee >= 0 && data.fee <= 50000
+        && data.turnaround is string && data.turnaround.size() >= 2 && data.turnaround.size() <= 60
+        && data.description is string && data.description.size() >= 5 && data.description.size() <= 400
+        && data.requiredDocs is list && data.requiredDocs.size() >= 1 && data.requiredDocs.size() <= 10
+        && data.requiredDocs[0] is string && data.requiredDocs[0].size() >= 1 && data.requiredDocs[0].size() <= 120
+        && data.isActive is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Admin registry (read-only self check; managed out-of-band)
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+
+    // Customer profiles (PII strictly owner or admin)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isEmailVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().role == 'customer'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isEmailVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().role == existing().role
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            isOwner(userId)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'updatedAt'])
+          )
+        );
+      allow delete: if false;
+    }
+
+    // Customer service requests & print/scan orders
+    match /requests/{requestId} {
+      allow get: if isSignedIn() && isValidId(requestId) && (existing().customerUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.customerUid == request.auth.uid || isAdmin());
+      allow create: if isEmailVerified()
+        && isValidId(requestId)
+        && isValidServiceRequest(incoming())
+        && incoming().customerUid == request.auth.uid
+        && incoming().status == 'submitted'
+        && incoming().adminRemarks == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isEmailVerified()
+        && isValidId(requestId)
+        && isValidServiceRequest(incoming())
+        && incoming().customerUid == existing().customerUid
+        && incoming().tokenCode == existing().tokenCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminRemarks', 'estimatedFee', 'updatedAt']))
+          || (
+            existing().customerUid == request.auth.uid
+            && existing().status == 'submitted'
+            && incoming().status == 'cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(requestId);
+    }
+
+    // Public job & government deadline announcements
+    match /announcements/{announcementId} {
+      allow get: if isValidId(announcementId) && (existing().isActive == true || isAdmin());
+      allow list: if resource.data.isActive == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(announcementId)
+        && isValidAnnouncement(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(announcementId)
+        && isValidAnnouncement(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'deadline', 'description', 'isActive', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(announcementId);
+    }
+
+    // Admin-managed shop service catalog
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId) && (existing().isActive == true || isAdmin());
+      allow list: if resource.data.isActive == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(serviceId)
+        && isValidShopService(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(serviceId)
+        && isValidShopService(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'fee', 'turnaround', 'description', 'requiredDocs', 'isActive', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(serviceId);
+    }
+  }
+}

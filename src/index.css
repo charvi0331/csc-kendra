@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+:root,
+:root[data-palette="teal"] {
+  --brand: #0f766e;
+  --brand-hover: #115e59;
+  --brand-soft: #f0fdfa;
+  --brand-border: #99f6e4;
+  --brand-ink: #134e4a;
+  --canvas: #f6f8f7;
+  --footer-bg: #0f2422;
+}
+
+:root[data-palette="saffron"] {
+  --brand: #b45309;
+  --brand-hover: #92400e;
+  --brand-soft: #fffbeb;
+  --brand-border: #fde68a;
+  --brand-ink: #78350f;
+  --canvas: #faf9f6;
+  --footer-bg: #1f1914;
+}
+
+:root[data-palette="indigo"] {
+  --brand: #4338ca;
+  --brand-hover: #3730a3;
+  --brand-soft: #eef2ff;
+  --brand-border: #c7d2fe;
+  --brand-ink: #312e81;
+  --canvas: #f8fafc;
+  --footer-bg: #14162b;
+}
+
+:root[data-palette="crimson"] {
+  --brand: #be123c;
+  --brand-hover: #9f1239;
+  --brand-soft: #fff1f2;
+  --brand-border: #fecdd3;
+  --brand-ink: #881337;
+  --canvas: #faf8f8;
+  --footer-bg: #241218;
+}
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-border: var(--brand-border);
+  --color-brand-ink: var(--brand-ink);
+  --color-canvas: var(--canvas);
+  --color-footer: var(--footer-bg);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

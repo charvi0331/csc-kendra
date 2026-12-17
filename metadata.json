@@ -1,0 +1,6 @@
+{
+  "name": "Charvi Cyber Center",
+  "description": "All-in-one digital seva and cyber center for printing, scanning, PAN card, Aadhaar updates, income and caste certificates, voter ID, and online job forms.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
